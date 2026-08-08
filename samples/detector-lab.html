@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Job Hunter — Apply-Method Detector Lab</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; background: #f3f6f8; color: #1f2a36; }
+      header { background: #0a66c2; color: #fff; padding: 16px 24px; }
+      header h1 { margin: 0; font-size: 18px; }
+      header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+      main { padding: 16px 24px; max-width: 960px; margin: 0 auto; }
+      .note { background: #eef4fb; border: 1px solid #c9ddf3; border-radius: 6px; padding: 10px 12px; font-size: 13px; margin: 16px 0; }
+      .fixture { background: #fff; border: 1px solid #d6dde4; border-radius: 8px; margin-bottom: 16px; overflow: hidden; }
+      .fixture-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #f7f9fb; border-bottom: 1px solid #e3e8ee; }
+      .fixture-head .name { font-weight: 600; font-size: 14px; }
+      .fixture-head .expected { font-size: 12px; padding: 2px 8px; border-radius: 10px; color: #fff; }
+      .expected-easy { background: #2e7d32; }
+      .expected-external { background: #1565c0; }
+      .expected-none { background: #757575; }
+      .fixture-body { padding: 14px; }
+      .fixture-body pre { margin: 0; background: #0d1117; color: #d6e2ec; padding: 12px; border-radius: 6px; font-size: 12px; overflow-x: auto; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>AI Job Hunter — Apply-Method Detector Lab</h1>
+      <p>Reference snapshots for the LinkedIn apply-method detector. Automated assertions run against the real <code>detectApplyMethod</code> in Vitest; this page is for visual inspection only.</p>
+    </header>
+    <main>
+      <div class="note">
+        Detection order: Easy Apply (text / aria-label / title, then selector fallbacks) beats External Apply.
+        A plain visible <code>Apply</code> button inside job details is treated as Easy Apply. If nothing matches after a
+        15-second settle window, the job is classified <strong>none</strong> and a <code>debug/*.json</code> + <code>*.png</code>
+        capture is written to the Downloads folder.
+      </div>
+
+      <div id="fixtures"></div>
+    </main>
+
+    <script>
+      const fixtures = [
+        {
+          name: 'modern-easy-apply',
+          expected: 'easy-apply',
+          label: 'Easy Apply',
+          html: `
+            <div class="jobs-search__job-details--container">
+              <div class="jobs-unified-top-card__content--two-pane">
+                <div class="job-details-actions">
+                  <button class="jobs-apply-button jobs-apply-button--green artdeco-button artdeco-button--3"
+                          aria-label="Easy Apply to Senior Software Engineer">Easy Apply</button>
+                  <button aria-label="Save">Save</button>
+                </div>
+              </div>
+            </div>`,
+        },
+        {
+          name: 'plain-apply-button',
+          expected: 'easy-apply',
+          label: 'Easy Apply',
+          html: `
+            <div class="jobs-search__job-details--container">
+              <div class="job-details-actions">
+                <button class="jobs-apply-button jobs-apply-button--green artdeco-button" aria-label="Apply">Apply</button>
+                <button aria-label="Share">Share</button>
+              </div>
+            </div>`,
+        },
+        {
+          name: 'role-button-easy-apply',
+          expected: 'easy-apply',
+          label: 'Easy Apply',
+          html: `
+            <div class="jobs-search__job-details--container">
+              <div class="job-details-actions">
+                <div class="jobs-apply-button" role="button" tabindex="0" aria-label="Easy Apply to Backend Engineer">Easy Apply</div>
+              </div>
+            </div>`,
+        },
+        {
+          name: 'easy-apply-data-test',
+          expected: 'easy-apply',
+          label: 'Easy Apply',
+          html: `
+            <div class="jobs-search__job-details--container">
+              <div class="job-details-actions">
+                <button data-test-easy-apply-button>Easy Apply</button>
+              </div>
+            </div>`,
+        },
+        {
+          name: 'modern-external-apply',
+          expected: 'external',
+          label: 'External Apply',
+          html: `
+            <div class="jobs-search__job-details--container">
+              <div class="job-details-actions">
+                <a class="jobs-apply-button jobs-apply-button--external artdeco-button"
+                   href="https://boards.greenhouse.io/acme/jobs/42">Apply</a>
+              </div>
+            </div>`,
+        },
+        {
+          name: 'external-apply-data-test',
+          expected: 'external',
+          label: 'External Apply',
+          html: `
+            <div class="jobs-search__job-details--container">
+              <div class="job-details-actions">
+                <a data-test-external-apply-button href="https://jobs.lever.co/acme/apply/7">Apply</a>
+              </div>
+            </div>`,
+        },
+        {
+          name: 'no-apply-method',
+          expected: 'none',
+          label: 'No Apply Method',
+          html: `
+            <div class="jobs-search__job-details--container">
+              <div class="job-details-actions">
+                <button aria-label="Save">Save</button>
+                <button aria-label="Share">Share</button>
+              </div>
+            </div>`,
+        },
+        {
+          name: 'closed-job',
+          expected: 'none',
+          label: 'Closed Job (no apply)',
+          html: `
+            <div class="jobs-unified-top-card jobs-unified-top-card--closed">
+              <h1 class="jobs-unified-top-card__job-title">Backend Engineer</h1>
+              <div class="jobs-unified-top-card__company-name">Acme</div>
+              <p>This position has been closed.</p>
+            </div>`,
+        },
+      ];
+
+      const container = document.getElementById('fixtures');
+      for (const fixture of fixtures) {
+        const section = document.createElement('section');
+        section.className = 'fixture';
+        section.innerHTML = `
+          <div class="fixture-head">
+            <span class="name"></span>
+            <span class="expected expected-${fixture.expected}"></span>
+          </div>
+          <div class="fixture-body"><pre></pre></div>
+        `;
+        section.querySelector('.name').textContent = fixture.name;
+        section.querySelector('.expected').textContent = `expected: ${fixture.label}`;
+        section.querySelector('pre').textContent = fixture.html.trim();
+        container.appendChild(section);
+      }
+    </script>
+  </body>
+</html>

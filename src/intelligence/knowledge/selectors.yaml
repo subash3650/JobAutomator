@@ -1,0 +1,275 @@
+selectors:
+  # Generic selectors used across platforms
+  # These are fallback selectors when platform-specific ones don't match
+  generic:
+    button:
+      primary:
+        - "button[type='submit']"
+        - "button[aria-label*='Submit']"
+        - "button[aria-label*='Continue']"
+        - "button[aria-label*='Next']"
+        - "button.primary, button.btn-primary, button[class*='primary']"
+        - "[role='button'][aria-label*='Submit']"
+        - "[role='button'][aria-label*='Continue']"
+      secondary:
+        - "button[aria-label*='Back']"
+        - "button[aria-label*='Cancel']"
+        - "button[aria-label*='Save']"
+        - "button.secondary, button.btn-secondary, button[class*='secondary']"
+        - "[role='button'][aria-label*='Back']"
+      dismiss:
+        - "button[aria-label='Dismiss']"
+        - "button[aria-label='Close']"
+        - "[role='dialog'] button[aria-label='Close']"
+        - "[role='dialog'] button[aria-label='Dismiss']"
+        - "button[aria-label*='Close'][aria-label*='Dismiss']"
+
+    input:
+      text:
+        - "input[type='text']:not([hidden]):not([disabled])"
+        - "input[type='email']:not([hidden]):not([disabled])"
+        - "input[type='tel']:not([hidden]):not([disabled])"
+        - "input[type='search']:not([hidden]):not([disabled])"
+        - "input[type='url']:not([hidden]):not([disabled])"
+        - "[role='textbox']:not([aria-multiline='true'])"
+      textarea:
+        - "textarea:not([hidden]):not([disabled])"
+        - "[role='textbox'][aria-multiline='true']"
+        - "[contenteditable='true']"
+      select:
+        - "select:not([hidden]):not([disabled])"
+        - "[role='combobox']:not([aria-hidden='true'])"
+        - "[role='listbox']"
+      radio:
+        - "input[type='radio']:not([hidden]):not([disabled])"
+        - "[role='radio']:not([aria-hidden='true'])"
+      checkbox:
+        - "input[type='checkbox']:not([hidden]):not([disabled])"
+        - "[role='checkbox']:not([aria-hidden='true'])"
+      file:
+        - "input[type='file']:not([hidden])"
+        - "[data-test-file-upload]"
+        - "[data-test-resume-upload]"
+        - "[data-testid*='file-upload']"
+
+    modal:
+      - "[role='dialog'][aria-modal='true']"
+      - "[role='alertdialog'][aria-modal='true']"
+      - ".modal[aria-modal='true']"
+      - ".modal-dialog[aria-modal='true']"
+
+    stepper:
+      - "[role='navigation'][aria-label*='step']"
+      - "[aria-current='step']"
+      - ".stepper, .steps, .progress-steps"
+      - "[data-test-stepper]"
+
+    error:
+      - "[role='alert']"
+      - "[aria-live='assertive']"
+      - ".error-message, .field-error, .validation-error"
+      - "[data-test-error]"
+      - "[aria-invalid='true']"
+
+    loading:
+      - "[aria-busy='true']"
+      - "[role='progressbar']:not([aria-valuenow])"
+      - ".skeleton, .loading-placeholder, .spinner"
+      - "[data-test-spinner]"
+      - "[data-test-loading]"
+
+  # Platform-specific selector overrides
+  platforms:
+    linkedin:
+      button:
+        EASY_APPLY:
+          - "button.jobs-apply-button"
+          - "button.jobs-apply-button--top-card"
+          - "button[data-test-easy-apply-button]"
+          - "button[aria-label*='Easy Apply']"
+          - "[data-test-easy-apply-button]"
+        NEXT_STEP:
+          - "button[aria-label*='Continue to next step']"
+          - "button.artdeco-button--primary"
+          - "button[aria-label*='Next']"
+          - ".jobs-easy-apply-modal__footer button.artdeco-button--primary"
+        SUBMIT_APPLICATION:
+          - "button[aria-label*='Submit application']"
+          - "button[aria-label*='Submit']"
+          - ".jobs-easy-apply-modal__footer button[aria-label*='Submit']"
+        REVIEW_APPLICATION:
+          - "button[aria-label*='Review']"
+          - "button[aria-label*='Review your application']"
+        UPLOAD_RESUME:
+          - "input[type='file']"
+          - "[data-test-file-upload]"
+          - "[data-test-resume-upload]"
+          - "[data-testid*='resume-upload']"
+        CLOSE_DIALOG:
+          - "button[aria-label='Dismiss']"
+          - "button[aria-label='Close']"
+          - "[role='dialog'] button[aria-label='Dismiss']"
+          - "[role='dialog'] button[aria-label='Close']"
+        SKIP_STEP:
+          - "button[aria-label*='Skip']"
+          - "a[aria-label*='Skip']"
+
+      modal:
+        EASY_APPLY_MODAL:
+          - ".jobs-easy-apply-modal"
+          - ".jobs-easy-apply-content"
+          - "[role='dialog'] .jobs-easy-apply-form"
+          - "[role='dialog'][aria-labelledby*='easy-apply']"
+
+      stepper:
+        EASY_APPLY_STEPPER:
+          - ".jobs-easy-apply-stepper"
+          - "[data-test-stepper]"
+          - ".artdeco-stepper"
+
+      job_card:
+        - "[data-job-id]"
+        - ".job-card-container[data-job-id]"
+        - "li.job-card-container"
+        - ".base-search-card"
+        - "a[href*='/jobs/view/']"
+
+      search:
+        RESULTS_LIST:
+          - ".jobs-search-results-list"
+          - ".job-search-results"
+          - "[data-test-job-results]"
+        KEYWORD_INPUT:
+          - "input[aria-label*='Search']"
+          - "input[placeholder*='Search']"
+          - "[role='combobox'][aria-label*='Search']"
+        LOCATION_INPUT:
+          - "input[aria-label*='Location']"
+          - "[role='combobox'][aria-label*='Location']"
+        FILTER_BUTTON:
+          - "button[aria-label*='Filter']"
+          - "[data-test-filter-button]"
+
+      easy_apply_indicators:
+        - "button.jobs-apply-button"
+        - "button.jobs-apply-button--top-card"
+        - "[data-test-easy-apply-button]"
+        - "button[aria-label*='Easy Apply']"
+        - "span[title='Easy Apply']"
+        - "[data-test-easy-apply-badge]"
+
+      closed_job_indicators:
+        - ".jobs-unified-top-card--closed"
+        - ".jobs-job-details__closed"
+        - "text*='this position has been closed'"
+        - "text*='job no longer available'"
+        - "text*='not currently accepting applications'"
+
+    indeed:
+      button:
+        APPLY:
+          - "button[data-testid='apply-button']"
+          - "button[aria-label*='Apply']"
+          - "#applyButton"
+        NEXT:
+          - "button[data-testid='continue-button']"
+          - "button[aria-label*='Continue']"
+        SUBMIT:
+          - "button[data-testid='submit-button']"
+          - "button[aria-label*='Submit']"
+      modal:
+        APPLY_MODAL:
+          - "[data-testid='apply-modal']"
+          - ".apply-modal"
+      job_card:
+        - "[data-testid='job-card']"
+        - ".job-card"
+        - "a[data-testid='job-link']"
+      search:
+        RESULTS_LIST:
+          - "[data-testid='job-search-results']"
+          - ".jobsearch-ResultsList"
+
+    naukri:
+      button:
+        APPLY:
+          - "button[class*='apply-button']"
+          - "button:has-text('Apply')"
+          - "[data-ga-action*='apply']"
+        NEXT:
+          - "button:has-text('Next')"
+          - "button[class*='next-button']"
+        SUBMIT:
+          - "button:has-text('Submit')"
+          - "button[class*='submit-button']"
+      job_card:
+        - "[class*='job-card']"
+        - ".jobTuple"
+        - "article[class*='job']"
+
+    greenhouse:
+      button:
+        SUBMIT:
+          - "button[type='submit'][value*='Submit']"
+          - "button[aria-label*='Submit']"
+          - "#submit_button"
+        NEXT:
+          - "button[aria-label*='Next']"
+          - "button[class*='next']"
+      form:
+        - "form#application_form"
+        - "form[action*='greenhouse.io']"
+
+    lever:
+      button:
+        SUBMIT:
+          - "button[type='submit'][value*='Submit']"
+          - "button[aria-label*='Submit']"
+          - ".submit-button"
+        NEXT:
+          - "button[aria-label*='Next']"
+          - "button[class*='next']"
+      form:
+        - "form[action*='lever.co']"
+        - ".application-form"
+
+    workday:
+      button:
+        NEXT:
+          - "button[data-automation-id='next-button']"
+          - "button[aria-label*='Next']"
+          - "button[class*='next']"
+        SUBMIT:
+          - "button[data-automation-id='submit-button']"
+          - "button[aria-label*='Submit']"
+          - "button[class*='submit']"
+        UPLOAD_RESUME:
+          - "input[type='file'][data-automation-id*='resume']"
+          - "button[data-automation-id*='upload-resume']"
+      form:
+        - "form[data-automation-id='applicationForm']"
+        - "form[action*='workday']"
+
+    ashby:
+      button:
+        SUBMIT:
+          - "button[type='submit'][value*='Submit']"
+          - "button[aria-label*='Submit']"
+        NEXT:
+          - "button[aria-label*='Next']"
+
+    universal:
+      button:
+        SUBMIT:
+          - "button[type='submit']"
+          - "button[aria-label*='Submit']"
+          - "input[type='submit']"
+        NEXT:
+          - "button[aria-label*='Next']"
+          - "button[aria-label*='Continue']"
+        CLOSE:
+          - "button[aria-label='Close']"
+          - "button[aria-label='Dismiss']"
+      form:
+        - "form"
+        - "[role='form']"

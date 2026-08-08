@@ -1,0 +1,77 @@
+# Canonical Form Field Type Taxonomy
+# Field TYPES are domain-independent; the examples column shows how the
+# same type recurs across many kinds of forms (job apps, checkout,
+# account settings, surveys) to prove generality.
+
+field_types:
+
+  short_text:
+    component: input_text
+    validation_common: ["required", "max length", "pattern (e.g. no digits for a name field)"]
+    examples: ["Full name", "City", "Job title", "Company name"]
+
+  long_text:
+    component: input_textarea
+    validation_common: ["required", "min/max length", "word count shown live"]
+    examples: ["Cover letter", "Why are you interested in this role?", "Additional comments"]
+
+  email:
+    component: input_text
+    input_type_hint: "type=email"
+    validation_common: ["required", "RFC-shaped pattern check", "confirm-email match check"]
+    examples: ["Email address"]
+
+  phone:
+    component: "input_text + country_code_selector"
+    validation_common: ["required", "country-specific digit count", "format-as-you-type (auto-inserted spaces/dashes/parens)"]
+    examples: ["Phone number", "Mobile number"]
+    note: "[OBSERVED-PATTERN] Country selector is frequently a separate combobox/flag-dropdown adjacent to the number field, defaulting to a geo-IP-guessed country."
+
+  single_select:
+    component: dropdown_select
+    validation_common: ["required", "must be one of enumerated options"]
+    examples: ["Country", "State/Province", "Employment type", "Experience level"]
+
+  multi_select:
+    component: "checkbox group, or combobox_autocomplete + chip_tag"
+    validation_common: ["required (min N selections)", "max N selections"]
+    examples: ["Skills", "Languages spoken", "Preferred locations"]
+
+  boolean_choice:
+    component: "radio_group (Yes/No) or toggle_button"
+    validation_common: ["required"]
+    examples: ["Are you legally authorized to work in this country?", "Will you now or in the future require visa sponsorship?", "Are you willing to relocate?"]
+
+  date:
+    component: date_picker
+    validation_common: ["required", "must be in the past (e.g. birth date)", "must be in the future (e.g. available start date)", "range validity"]
+    examples: ["Date of birth", "Available start date", "Graduation date"]
+
+  numeric_range:
+    component: "two input_text fields, or a dual-handle slider"
+    validation_common: ["min <= max", "numeric only", "currency formatting"]
+    examples: ["Expected salary range", "Years of experience", "Notice period (days)"]
+
+  file_attachment:
+    component: file_upload_control
+    validation_common: ["required", "file type allow-list", "max file size", "max file count"]
+    examples: ["Resume/CV", "Cover letter", "Portfolio", "Work samples", "Transcript"]
+
+  url:
+    component: input_text
+    input_type_hint: "type=url"
+    validation_common: ["required", "must be a well-formed URL", "domain-specific pattern hint (e.g. must contain linkedin.com)"]
+    examples: ["LinkedIn profile URL", "Portfolio website", "GitHub profile"]
+
+  consent_acknowledgement:
+    component: checkbox
+    validation_common: ["required, cannot submit unchecked"]
+    examples: ["I agree to the Terms of Service", "I certify the above information is accurate"]
+
+  structured_repeating_group:
+    definition: "A sub-form that repeats N times, each instance representing one record of a list."
+    component: "card or accordion instance containing multiple field_types, plus an 'Add another' control"
+    validation_common: ["at least one instance required", "each instance internally validated"]
+    examples: ["Work experience entries", "Education entries", "Reference contacts", "Line items in an order"]
+    add_control_aliases: ["Add another", "Add experience", "+ Add", "Add more"]
+    remove_control_aliases: ["Remove", "Delete this entry", "x"]

@@ -1,0 +1,20 @@
+[
+  {"label": "Next", "intent": "NAVIGATE_FORWARD", "button_role": "primary_cta", "confidence": "high"},
+  {"label": "Continue", "intent": "NAVIGATE_FORWARD", "button_role": "primary_cta", "confidence": "high"},
+  {"label": "Back", "intent": "NAVIGATE_BACK", "button_role": "secondary_action", "confidence": "high"},
+  {"label": "Submit", "intent": "SUBMIT_FINAL", "button_role": "primary_cta", "confidence": "medium", "note": "ambiguous with NAVIGATE_FORWARD outside a review step"},
+  {"label": "Finish", "intent": "SUBMIT_FINAL", "button_role": "primary_cta", "confidence": "high"},
+  {"label": "Done", "intent": "SUBMIT_FINAL", "button_role": "primary_cta", "confidence": "medium", "note": "ambiguous with DISMISS_DIALOG inside a modal"},
+  {"label": "Save", "intent": "SAVE_PROGRESS", "button_role": "secondary_action", "confidence": "medium", "note": "can act as SUBMIT_FINAL in single-step forms"},
+  {"label": "Cancel", "intent": "CANCEL_FLOW", "button_role": "tertiary_link_style_action", "confidence": "high"},
+  {"label": "Close", "intent": "DISMISS_DIALOG", "button_role": "icon_only_action", "confidence": "high"},
+  {"label": "Skip", "intent": "SKIP_STEP", "button_role": "tertiary_link_style_action", "confidence": "high"},
+  {"label": "Upload", "intent": "UPLOAD_DOCUMENT", "button_role": "primary_cta", "confidence": "high"},
+  {"label": "Browse", "intent": "UPLOAD_DOCUMENT", "button_role": "secondary_action", "confidence": "high"},
+  {"label": "Remove", "intent": "REMOVE_ATTACHMENT", "button_role": "icon_only_action", "confidence": "high"},
+  {"label": "Apply", "intent": "START_FLOW", "button_role": "primary_cta", "confidence": "high"},
+  {"label": "Quick apply", "intent": "QUICK_START_FLOW", "button_role": "primary_cta", "confidence": "high"},
+  {"label": "Yes", "intent": "CONFIRM_ACTION", "button_role": "primary_cta", "confidence": "medium", "note": "context-dependent inside alertdialog vs boolean_choice field"},
+  {"label": "Search", "intent": "SEARCH_QUERY", "button_role": "primary_cta", "confidence": "high"},
+  {"label": "Filters", "intent": "FILTER_RESULTS", "button_role": "secondary_action", "confidence": "high"}
+]

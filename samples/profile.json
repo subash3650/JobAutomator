@@ -1,0 +1,61 @@
+{
+  "firstName": "Subash",
+  "lastName": "P",
+  "email": "subashprasanna66@gmail.com",
+  "phone": "+91 9345242991",
+  "address": "No. 6, Kaviya Nagar, Reddichavadi, Cuddalore, Tamil Nadu - 607403, India",
+  "linkedin": "https://www.linkedin.com/in/subash365",
+  "github": "https://github.com/subash3650",
+  "portfolio": "https://subash-portfolio-six.vercel.app/",
+  "skills": [
+    "Java",
+    "JavaScript",
+    "Python",
+    "C#",
+    "Golang",
+    "React.js",
+    "Node.js",
+    "Express.js",
+    "Spring Boot",
+    "ASP.NET",
+    "REST API",
+    "MongoDB",
+    "SQL",
+    "AWS",
+    "Docker",
+    "Git",
+    "GitHub"
+  ],
+  "experience": [
+    {
+      "title": "Full-Stack Development Intern",
+      "company": "Kaizenspark Pvt Ltd",
+      "location": "Chennai",
+      "startDate": "2024-05",
+      "endDate": "2024-07",
+      "current": false,
+      "description": "Developed full-stack features using React.js and Node.js, integrated APIs, processed user data, and collaborated using Git."
+    },
+    {
+      "title": "Web Development Intern",
+      "company": "Prodigy Infotech",
+      "location": "Hyderabad",
+      "startDate": "2023-11",
+      "endDate": "2024-01",
+      "current": false,
+      "description": "Built REST APIs using Node.js and Express.js, implemented booking and payment features, and worked in Agile development."
+    }
+  ],
+  "education": [
+    {
+      "school": "Chennai Institute of Technology",
+      "degree": "Bachelor of Technology",
+      "field": "Computer Science and Business Systems",
+      "startDate": "2022-11",
+      "endDate": "2026-05"
+    }
+  ],
+  "noticePeriod": "Immediate",
+  "salary": "6 LPA",
+  "workAuthorization": "Authorized to work in India without sponsorship."
+}

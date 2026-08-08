@@ -1,0 +1,23 @@
+{
+  "NAVIGATE_FORWARD": {"category": "navigation", "typical_roles": ["button"]},
+  "NAVIGATE_BACK": {"category": "navigation", "typical_roles": ["button", "link"]},
+  "CANCEL_FLOW": {"category": "navigation", "typical_roles": ["button", "link"]},
+  "SKIP_STEP": {"category": "navigation", "typical_roles": ["button", "link"]},
+  "SUBMIT_FINAL": {"category": "completion", "typical_roles": ["button"]},
+  "REVIEW_ENTRY": {"category": "completion", "typical_roles": ["button"]},
+  "UPLOAD_DOCUMENT": {"category": "data_entry", "typical_roles": ["button", "drop_target"], "sub_intents": ["UPLOAD_RESUME", "UPLOAD_COVER_LETTER", "UPLOAD_PORTFOLIO"]},
+  "REMOVE_ATTACHMENT": {"category": "data_entry", "typical_roles": ["icon_only_button"]},
+  "SELECT_FROM_LIST": {"category": "data_entry", "typical_roles": ["dropdown_select", "radio_group", "checkbox", "combobox_autocomplete"]},
+  "SEARCH_QUERY": {"category": "discovery", "typical_roles": ["input_text", "combobox_autocomplete"]},
+  "FILTER_RESULTS": {"category": "discovery", "typical_roles": ["dropdown_select", "checkbox", "chip_tag"]},
+  "SAVE_PROGRESS": {"category": "persistence", "typical_roles": ["button"]},
+  "CONFIRM_ACTION": {"category": "control_flow", "typical_roles": ["button"]},
+  "DISMISS_DIALOG": {"category": "control_flow", "typical_roles": ["icon_only_button", "button"]},
+  "AUTHENTICATE": {"category": "identity", "typical_roles": ["button", "link"], "note": "recognized for state detection only; not automated by this KB"},
+  "VIEW_DETAIL": {"category": "discovery", "typical_roles": ["link", "button"]},
+  "START_FLOW": {"category": "initiation", "typical_roles": ["button", "link"]},
+  "QUICK_START_FLOW": {"category": "initiation", "typical_roles": ["button"]},
+  "PROVIDE_FREE_TEXT_ANSWER": {"category": "data_entry", "typical_roles": ["input_textarea", "input_text"]},
+  "PROVIDE_YES_NO_ANSWER": {"category": "data_entry", "typical_roles": ["radio_group", "toggle_button"]},
+  "ACKNOWLEDGE_TERMS": {"category": "consent", "typical_roles": ["checkbox"]}
+}

@@ -1,0 +1,384 @@
+states:
+  LOADING:
+    description: "Page is loading - skeleton loaders, aria-busy, indeterminate progressbar"
+    detection_signals:
+      - type: "skeleton_loader"
+        selector: "[aria-busy='true'], .skeleton, .loading-placeholder, [data-test-skeleton]"
+        weight: 0.30
+      - type: "aria_busy"
+        selector: "[aria-busy='true']"
+        weight: 0.25
+      - type: "progressbar"
+        selector: "[role='progressbar']:not([aria-valuenow])"
+        weight: 0.20
+      - type: "spinner"
+        selector: ".spinner, .loading-spinner, [data-test-spinner]"
+        weight: 0.15
+      - type: "content_missing"
+        selector: "main:empty, [role='main']:empty"
+        weight: 0.10
+    valid_transitions:
+      - to: "CONTENT_RENDERED"
+        trigger: "content_stable"
+        min_duration_ms: 500
+
+  CONTENT_RENDERED:
+    description: "Primary content is present and stable across consecutive snapshots"
+    detection_signals:
+      - type: "content_stable"
+        description: "No DOM churn detected over 2+ snapshots"
+        weight: 0.40
+      - type: "main_content_present"
+        selector: "main, [role='main'], .main-content, #main-content"
+        weight: 0.30
+      - type: "no_loading_indicators"
+        selector: ":not([aria-busy='true']):not(.skeleton):not(.spinner)"
+        weight: 0.30
+    valid_transitions:
+      - to: "FORM_ACTIVE"
+        trigger: "form_detected"
+      - to: "MODAL_OPEN"
+        trigger: "modal_detected"
+      - to: "SEARCH_PAGE"
+        trigger: "search_page_detected"
+      - to: "JOB_PAGE"
+        trigger: "job_page_detected"
+      - to: "EMPTY_STATE"
+        trigger: "empty_content"
+
+  FORM_ACTIVE:
+    description: "One or more editable fields are focusable; a primary CTA is present"
+    detection_signals:
+      - type: "editable_fields"
+        selector: "input:not([type='hidden']):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable='true']"
+        weight: 0.40
+      - type: "primary_cta_present"
+        selector: "button:not([disabled]):not([aria-hidden='true']), [role='button']:not([disabled])"
+        weight: 0.30
+      - type: "form_container"
+        selector: "form, [role='form'], .form, .application-form"
+        weight: 0.20
+      - type: "no_blocking_modal"
+        description: "No modal dialog with aria-modal=true blocking interaction"
+        weight: 0.10
+    valid_transitions:
+      - to: "PENDING"
+        trigger: "cta_clicked"
+      - to: "VALIDATION_ERROR"
+        trigger: "validation_failed"
+      - to: "MODAL_OPEN"
+        trigger: "modal_opened"
+      - to: "CONTENT_RENDERED"
+        trigger: "form_cleared"
+
+  MODAL_OPEN:
+    description: "A dialog/alertdialog is present with aria-modal=true; underlying page inert"
+    detection_signals:
+      - type: "modal_dialog"
+        selector: "[role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']"
+        weight: 0.50
+      - type: "focus_trap"
+        description: "Focus is trapped within the modal"
+        weight: 0.20
+      - type: "overlay_present"
+        selector: ".modal-overlay, .backdrop, [data-test-modal-overlay]"
+        weight: 0.15
+      - type: "underlying_inert"
+        selector: "main[inert], [role='main'][inert]"
+        weight: 0.15
+    valid_transitions:
+      - to: "FORM_ACTIVE"
+        trigger: "modal_has_form"
+      - to: "UPLOAD_RESUME"
+        trigger: "file_input_detected"
+      - to: "QUESTION_PAGE"
+        trigger: "textarea_detected"
+      - to: "REVIEW"
+        trigger: "review_button_detected"
+      - to: "CONTENT_RENDERED"
+        trigger: "modal_closed"
+      - to: "JOB_PAGE"
+        trigger: "modal_closed"
+
+  PENDING:
+    description: "An action was just taken; waiting for resulting state"
+    detection_signals:
+      - type: "button_disabled_with_spinner"
+        selector: "button[disabled] .spinner, button[aria-busy='true'], button[aria-disabled='true']"
+        weight: 0.40
+      - type: "progress_indicator"
+        selector: "[role='progressbar'][aria-valuenow], .progress-bar, .progress-indicator"
+        weight: 0.30
+      - type: "status_region"
+        selector: "[role='status'], [role='alert'], .toast, .notification"
+        weight: 0.20
+      - type: "recent_action"
+        description: "Action was taken within last 3 seconds"
+        weight: 0.10
+    valid_transitions:
+      - to: "FORM_ACTIVE"
+        trigger: "validation_passed"
+      - to: "VALIDATION_ERROR"
+        trigger: "validation_failed"
+      - to: "SUCCESS"
+        trigger: "submission_accepted"
+      - to: "MODAL_OPEN"
+        trigger: "confirmation_dialog"
+      - to: "CONTENT_RENDERED"
+        trigger: "action_completed_no_navigation"
+
+  VALIDATION_ERROR:
+    description: "Client-side validation failed; fields marked invalid, error messages shown"
+    detection_signals:
+      - type: "aria_invalid"
+        selector: "[aria-invalid='true']"
+        weight: 0.35
+      - type: "error_message"
+        selector: "[role='alert'], .error-message, .field-error, .validation-error, [data-test-error]"
+        weight: 0.30
+      - type: "field_error_state"
+        selector: "input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='true']"
+        weight: 0.25
+      - type: "url_unchanged"
+        description: "URL/stepper index unchanged after action"
+        weight: 0.10
+    valid_transitions:
+      - to: "FORM_ACTIVE"
+        trigger: "error_corrected"
+      - to: "CONTENT_RENDERED"
+        trigger: "form_reset"
+
+  BLOCKING_STATE:
+    description: "State halting flow requiring human intervention (auth wall, verification, unrecognized)"
+    detection_signals:
+      - type: "auth_wall"
+        selector: "form[action*='login'], form[action*='signin'], [data-test-login-form], .auth-wall, .sign-in-form"
+        weight: 0.40
+      - type: "captcha"
+        selector: "[data-test-captcha], .captcha, iframe[src*='captcha'], iframe[src*='recaptcha']"
+        weight: 0.30
+      - type: "verification_required"
+        selector: "[data-test-verification], .verification-required, text*='verify your identity'"
+        weight: 0.20
+      - type: "unrecognized_state"
+        description: "No known state matches current snapshot"
+        weight: 0.10
+    valid_transitions:
+      - to: "LOGIN"
+        trigger: "auth_detected"
+      - to: "CONTENT_RENDERED"
+        trigger: "blocker_resolved"
+
+  SUCCESS:
+    description: "Terminal state after SUBMIT_FINAL; confirmatory language, no further form controls"
+    detection_signals:
+      - type: "confirmation_text"
+        selector: "text*='submitted', text*='received', text*='thank you', text*='application submitted', text*='confirmation'"
+        weight: 0.40
+      - type: "no_active_form"
+        selector: ":not(form):not([role='form']):not(input:not([type='hidden']))"
+        weight: 0.25
+      - type: "confirmation_page"
+        selector: ".confirmation, .success-page, .thank-you, [data-test-confirmation]"
+        weight: 0.25
+      - type: "terminal_url"
+        selector: "url*='confirmation', url*='success', url*='thank-you'"
+        weight: 0.10
+    valid_transitions: []
+
+  EMPTY_STATE:
+    description: "Content area rendered but contains no items"
+    detection_signals:
+      - type: "empty_message"
+        selector: "text*='no results', text*='no jobs', text*='nothing found', text*='no matches', .empty-state, .empty-results"
+        weight: 0.50
+      - type: "container_empty"
+        selector: ".jobs-search-results-list:empty, .search-results:empty, [data-test-results]:empty"
+        weight: 0.30
+      - type: "not_loading"
+        description: "No loading indicators present"
+        weight: 0.20
+    valid_transitions:
+      - to: "SEARCH_PAGE"
+        trigger: "search_cleared"
+      - to: "CONTENT_RENDERED"
+        trigger: "content_loaded"
+
+  SEARCH_PAGE:
+    description: "Job search results page with list of job cards"
+    detection_signals:
+      - type: "url_pattern"
+        pattern: "/jobs/search"
+        weight: 0.30
+      - type: "results_list"
+        selector: ".jobs-search-results-list, .job-search-results, [data-test-job-results]"
+        weight: 0.30
+      - type: "job_cards"
+        selector: "[data-job-id], .job-card-container, .job-card, .base-search-card"
+        weight: 0.25
+      - type: "search_controls"
+        selector: "input[aria-label*='Search'], [role='combobox'][aria-label*='Location'], button[aria-label*='Filter']"
+        weight: 0.15
+    valid_transitions:
+      - to: "JOB_PAGE"
+        trigger: "job_card_clicked"
+      - to: "CONTENT_RENDERED"
+        trigger: "search_cleared"
+      - to: "EMPTY_STATE"
+        trigger: "no_results"
+
+  JOB_PAGE:
+    description: "Individual job detail page"
+    detection_signals:
+      - type: "url_pattern"
+        pattern: "/jobs/view/"
+        weight: 0.35
+      - type: "job_title"
+        selector: ".jobs-unified-top-card__job-title, .job-details-jobs-unified-top-card__job-title, h1[class*='job-title']"
+        weight: 0.30
+      - type: "company_name"
+        selector: ".jobs-unified-top-card__company-name, .job-details-jobs-unified-top-card__company-name"
+        weight: 0.20
+      - type: "job_actions"
+        selector: ".job-details-actions, .jobs-apply-button, .jobs-apply-button--top-card"
+        weight: 0.15
+    valid_transitions:
+      - to: "APPLICATION_MODAL"
+        trigger: "easy_apply_clicked"
+      - to: "SEARCH_PAGE"
+        trigger: "back_to_search"
+      - to: "CONTENT_RENDERED"
+        trigger: "page_changed"
+
+  APPLICATION_MODAL:
+    description: "Easy Apply modal dialog open"
+    detection_signals:
+      - type: "modal_dialog"
+        selector: ".jobs-easy-apply-modal, [role='dialog'] .jobs-easy-apply-form, [role='dialog'][aria-labelledby*='easy-apply']"
+        weight: 0.50
+      - type: "modal_title"
+        selector: "text*='Easy Apply', text*='Apply for', [role='dialog'] h2, [role='dialog'] h3"
+        weight: 0.25
+      - type: "stepper"
+        selector: ".jobs-easy-apply-stepper, [data-test-stepper], .artdeco-stepper"
+        weight: 0.25
+    valid_transitions:
+      - to: "UPLOAD_RESUME"
+        trigger: "file_input_present"
+      - to: "QUESTION_PAGE"
+        trigger: "questions_present"
+      - to: "REVIEW"
+        trigger: "review_button_present"
+      - to: "JOB_PAGE"
+        trigger: "modal_closed"
+      - to: "CONTENT_RENDERED"
+        trigger: "modal_dismissed"
+
+  UPLOAD_RESUME:
+    description: "Step requiring resume upload"
+    detection_signals:
+      - type: "file_input"
+        selector: "input[type='file'], [data-test-file-upload], [data-test-resume-upload]"
+        weight: 0.50
+      - type: "resume_text"
+        selector: "text*='resume', text*='CV', text*='upload', text*='attach'"
+        weight: 0.30
+      - type: "drag_drop_zone"
+        selector: "[data-test-drop-zone], .drop-zone, .file-drop-area"
+        weight: 0.20
+    valid_transitions:
+      - to: "QUESTION_PAGE"
+        trigger: "next_clicked_has_questions"
+      - to: "REVIEW"
+        trigger: "next_clicked_no_questions"
+      - to: "APPLICATION_MODAL"
+        trigger: "back_clicked"
+
+  QUESTION_PAGE:
+    description: "Step with form questions (textareas, selects, radio groups)"
+    detection_signals:
+      - type: "textarea_present"
+        selector: "textarea, [role='textbox'][aria-multiline='true']"
+        weight: 0.35
+      - type: "select_present"
+        selector: "select, [role='combobox'], [role='listbox']"
+        weight: 0.25
+      - type: "radio_group_present"
+        selector: "[role='radiogroup'], input[type='radio']"
+        weight: 0.25
+      - type: "question_labels"
+        selector: "label, [aria-label], text*='?', text*='authorization', text*='sponsorship', text*='salary', text*='notice'"
+        weight: 0.15
+    valid_transitions:
+      - to: "REVIEW"
+        trigger: "next_clicked"
+      - to: "UPLOAD_RESUME"
+        trigger: "back_clicked"
+      - to: "APPLICATION_MODAL"
+        trigger: "modal_closed"
+
+  REVIEW:
+    description: "Review/summary step before final submission"
+    detection_signals:
+      - type: "review_button"
+        selector: "button[aria-label*='Review'], button[aria-label*='Review your application']"
+        weight: 0.40
+      - type: "submit_button_visible"
+        selector: "button[aria-label*='Submit application'], button[aria-label*='Submit']"
+        weight: 0.30
+      - type: "summary_content"
+        selector: ".review-summary, .application-summary, text*='review', text*='summary'"
+        weight: 0.20
+      - type: "read_only_fields"
+        selector: "input[readonly], input[disabled], .read-only-value"
+        weight: 0.10
+    valid_transitions:
+      - to: "SUBMIT"
+        trigger: "submit_clicked"
+      - to: "QUESTION_PAGE"
+        trigger: "edit_clicked"
+      - to: "APPLICATION_MODAL"
+        trigger: "modal_closed"
+
+  SUBMIT:
+    description: "Final submission in progress"
+    detection_signals:
+      - type: "submit_button_active"
+        selector: "button[aria-label*='Submit application'][disabled], button[aria-label*='Submit'][aria-busy='true']"
+        weight: 0.50
+      - type: "submitting_text"
+        selector: "text*='submitting', text*='sending', text*='processing'"
+        weight: 0.30
+      - type: "spinner_on_submit"
+        selector: "button[aria-label*='Submit'] .spinner, button[aria-label*='Submit'] [role='progressbar']"
+        weight: 0.20
+    valid_transitions:
+      - to: "SUCCESS"
+        trigger: "submission_accepted"
+      - to: "VALIDATION_ERROR"
+        trigger: "submission_rejected"
+      - to: "REVIEW"
+        trigger: "submission_failed_return"
+
+  LOGIN:
+    description: "Authentication wall - login/signup page"
+    detection_signals:
+      - type: "login_form"
+        selector: "form[action*='login'], form[action*='signin'], #login-form, .login-form, .sign-in-form"
+        weight: 0.40
+      - type: "email_field"
+        selector: "input[type='email'], input[name='email'], input[autocomplete='email']"
+        weight: 0.25
+      - type: "password_field"
+        selector: "input[type='password'], input[name='password'], input[autocomplete='current-password']"
+        weight: 0.25
+      - type: "login_button"
+        selector: "button[type='submit'][value*='Sign in'], button[aria-label*='Sign in'], button:has-text('Sign in')"
+        weight: 0.10
+    valid_transitions:
+      - to: "SEARCH_PAGE"
+        trigger: "login_success"
+      - to: "JOB_PAGE"
+        trigger: "login_success_with_redirect"
+      - to: "CONTENT_RENDERED"
+        trigger: "auth_bypassed"

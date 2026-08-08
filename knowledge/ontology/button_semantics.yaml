@@ -1,0 +1,70 @@
+# Button Semantics Taxonomy
+# How to classify a button's ROLE IN THE FLOW using signals that survive
+# redesigns: text, position, relative styling weight, and DOM neighbors —
+# never raw CSS classes/ids.
+
+classification_signals:
+  text_signal:
+    description: "Match visible/accessible-name text against the intent_dictionary aliases."
+    weight: high
+    caveat: "Text alone is ambiguous for single words like 'Continue' vs 'Save' when both are visually similar; combine with position/weight."
+
+  visual_weight_signal:
+    description: "Primary actions are almost universally styled as the highest-contrast, filled/solid button in their group; secondary actions are outlined/text-only/ghost."
+    weight: medium
+    source: "[OBSERVED-PATTERN] near-universal in Material/Ant/Bootstrap/Tailwind/ShadCN default themes"
+
+  position_signal:
+    description: "In LTR locales, the primary forward action is conventionally the rightmost button in a footer button group; the safer/less-destructive action is conventionally leftmost or bottom."
+    weight: medium
+    caveat: "RTL layouts mirror this. Mobile stacks may invert order (primary on top)."
+
+  container_signal:
+    description: "A button's semantic weight is strongly implied by its container: inside a modal_dialog footer → dialog-scoped action; inside a stepper's containing form → flow-scoped action; inside a card → item-scoped action (e.g. VIEW_DETAIL)."
+    weight: high
+
+  ordinal_signal:
+    description: "The single most visually prominent button on a landing/detail page (largest, most saturated color, above the fold) is very likely START_FLOW or QUICK_START_FLOW."
+    weight: medium
+
+button_roles:
+  primary_cta:
+    definition: "The one action the page/step wants the user to take next."
+    typical_intents: [NAVIGATE_FORWARD, SUBMIT_FINAL, START_FLOW, QUICK_START_FLOW]
+    visual_convention: "solid fill, brand color, largest touch target in its group"
+
+  secondary_action:
+    definition: "A valid but non-default action offered alongside the primary one."
+    typical_intents: [NAVIGATE_BACK, SAVE_PROGRESS, SKIP_STEP]
+    visual_convention: "outline or text-only style, same size as primary or smaller"
+
+  tertiary_link_style_action:
+    definition: "Lowest-emphasis action, often styled as plain text/link."
+    typical_intents: [CANCEL_FLOW, DISMISS_DIALOG, SKIP_STEP]
+    visual_convention: "no border/fill, often underlined or colored text only"
+
+  destructive_action:
+    definition: "Action with an irreversible or data-losing consequence."
+    typical_intents: [CANCEL_FLOW (when it discards data), REMOVE_ATTACHMENT]
+    visual_convention: "red/warning color; frequently gated behind a CONFIRM_ACTION dialog"
+
+  icon_only_action:
+    definition: "Button with no visible text, meaning conveyed by icon + accessible name only."
+    detection_note: "MUST resolve accessible name via aria-label/aria-labelledby/title rather than guessing from icon shape alone; icon shapes are not standardized (e.g. an 'x' can mean DISMISS_DIALOG or REMOVE_ATTACHMENT depending on container_signal)."
+
+disambiguation_examples:
+  - label: "Continue"
+    possible_intents: [NAVIGATE_FORWARD]
+    resolution: "Low ambiguity; almost always NAVIGATE_FORWARD unless inside an auth/consent modal, where it can mean CONFIRM_ACTION."
+  - label: "Submit"
+    possible_intents: [SUBMIT_FINAL, NAVIGATE_FORWARD]
+    resolution: "If preceded by a review/summary state → SUBMIT_FINAL. If mid-flow on an intermediate step (e.g. 'submit this section') → NAVIGATE_FORWARD. Use state_detection (page_state_transitions.md) to disambiguate, not text alone."
+  - label: "Next"
+    possible_intents: [NAVIGATE_FORWARD]
+    resolution: "Essentially unambiguous."
+  - label: "Done"
+    possible_intents: [SUBMIT_FINAL, DISMISS_DIALOG]
+    resolution: "Inside a modal confirming a minor action (e.g. closing an edit-in-place panel) → DISMISS_DIALOG. At the end of a tracked multi-step flow → SUBMIT_FINAL."
+  - label: "Save"
+    possible_intents: [SAVE_PROGRESS, SUBMIT_FINAL]
+    resolution: "In a flow with an explicit later 'Submit' step → SAVE_PROGRESS. In a single-step settings-style form with no further step → can function as SUBMIT_FINAL."

@@ -1,0 +1,172 @@
+# Canonical UI Component Ontology
+# Domain-independent. Each component has: definition, structural signature,
+# common ARIA roles, and detection signals a perception module can use
+# instead of selectors.
+
+components:
+
+  button:
+    definition: "A single interactive control that triggers an immediate action."
+    aria_roles: [button]
+    detection_signals:
+      - "native <button> or role=button"
+      - "clickable element with a single short text/icon label, no href"
+      - "part of accessibility tree as a 'pressable' leaf node"
+    variants:
+      - primary_action     # visually dominant, usually one per view
+      - secondary_action
+      - destructive_action # delete/remove/cancel-with-consequence
+      - icon_only_button    # requires aria-label or accessible name via title
+      - toggle_button       # has aria-pressed
+    source: "[VERIFIED] WAI-ARIA APG: Button Pattern"
+
+  link:
+    definition: "Navigates to a new resource/location, does not perform an action in place."
+    aria_roles: [link]
+    detection_signals:
+      - "native <a href> or role=link"
+      - "underlined/colored text or nav item that changes the URL"
+    source: "[VERIFIED] WAI-ARIA APG: Link"
+
+  input_text:
+    definition: "Single-line free text entry."
+    aria_roles: [textbox]
+    detection_signals:
+      - "native <input type=text|email|tel|search|url|password>"
+      - "associated <label> or aria-label/aria-labelledby"
+    source: "[VERIFIED] WAI-ARIA APG: Text Field"
+
+  input_textarea:
+    definition: "Multi-line free text entry."
+    aria_roles: [textbox]
+    attributes: ["aria-multiline=true"]
+    source: "[VERIFIED] HTML spec: <textarea>"
+
+  dropdown_select:
+    definition: "Closed list of mutually exclusive options, one visible at a time."
+    aria_roles: [combobox, listbox]
+    detection_signals:
+      - "native <select>"
+      - "custom widget: trigger with aria-haspopup=listbox + aria-expanded"
+    source: "[VERIFIED] WAI-ARIA APG: Select-Only Combobox"
+
+  combobox_autocomplete:
+    definition: "Editable text field paired with a filtered suggestion list."
+    aria_roles: [combobox]
+    attributes: ["aria-autocomplete=list|both", "aria-controls", "aria-expanded"]
+    detection_signals:
+      - "text input whose typing opens a listbox/popup below it"
+      - "options filter as the user types"
+    source: "[VERIFIED] WAI-ARIA APG: Editable Combobox"
+
+  checkbox:
+    definition: "Independent binary or tri-state toggle, typically used in groups where multiple can be selected."
+    aria_roles: [checkbox]
+    states: [checked, unchecked, mixed]
+    source: "[VERIFIED] WAI-ARIA APG: Checkbox"
+
+  radio_group:
+    definition: "Mutually exclusive single choice among visible options."
+    aria_roles: [radiogroup, radio]
+    source: "[VERIFIED] WAI-ARIA APG: Radio Group"
+
+  chip_tag:
+    definition: "Small removable/selectable token, often used for multi-value fields (skills, filters)."
+    aria_roles: ["button (removable chip)", "option (selectable chip in a listbox)"]
+    detection_signals:
+      - "small rounded element with text + optional 'x' remove icon"
+      - "appears in a horizontally-wrapping group after a text input (tag input pattern)"
+    source: "[OBSERVED-PATTERN] common in Material, Ant, Chakra, custom design systems"
+
+  date_picker:
+    definition: "Structured date entry, typically a text field plus a calendar popup."
+    aria_roles: [combobox with grid popup, or textbox + dialog/grid]
+    detection_signals:
+      - "text field formatted like a date + adjacent calendar icon button"
+      - "popup containing role=grid with day cells"
+    source: "[VERIFIED] WAI-ARIA APG: Date Picker Combo Box"
+
+  file_upload_control:
+    definition: "Control that lets the user attach a local file."
+    aria_roles: ["button (trigger)", "native file input is not directly exposed as a distinct role"]
+    detection_signals:
+      - "native <input type=file>, often visually hidden with a styled label/button proxy"
+      - "drop target region with dashed border and 'drag and drop' text"
+      - "text mentioning file types/size limits nearby (e.g. 'PDF, DOCX up to 5MB')"
+    source: "[VERIFIED] HTML spec <input type=file>; [OBSERVED-PATTERN] hidden-input+styled-label proxy"
+
+  tabs:
+    definition: "Set of mutually exclusive views sharing one region, switched by a tab strip."
+    aria_roles: [tablist, tab, tabpanel]
+    source: "[VERIFIED] WAI-ARIA APG: Tabs"
+
+  accordion:
+    definition: "Vertically stacked sections that expand/collapse independently."
+    aria_roles: ["heading + button with aria-expanded, region"]
+    source: "[VERIFIED] WAI-ARIA APG: Accordion"
+
+  modal_dialog:
+    definition: "Overlay that captures focus and blocks interaction with the underlying page until dismissed."
+    aria_roles: [dialog, alertdialog]
+    attributes: ["aria-modal=true", "aria-labelledby", "aria-describedby"]
+    source: "[VERIFIED] WAI-ARIA APG: Modal Dialog"
+
+  non_modal_popover:
+    definition: "Overlay anchored to a trigger; does not block the rest of the page."
+    aria_roles: [dialog (non-modal), or tooltip/menu depending on content]
+    source: "[VERIFIED] WAI-ARIA APG: Dialog (Non-Modal)"
+
+  toast_notification:
+    definition: "Transient, non-blocking message communicating the result of an action."
+    aria_roles: [status, alert]
+    detection_signals:
+      - "element appears after an action, auto-dismisses after a few seconds"
+      - "positioned at a screen edge (top-right, bottom-center are common)"
+    source: "[VERIFIED] WAI-ARIA: 'status' and 'alert' live region roles"
+
+  progress_indicator_determinate:
+    definition: "Shows completion percentage/fraction of a known-length task."
+    aria_roles: [progressbar]
+    attributes: ["aria-valuenow", "aria-valuemin", "aria-valuemax"]
+    source: "[VERIFIED] WAI-ARIA APG: Meter/Progress"
+
+  progress_indicator_indeterminate:
+    definition: "Shows that work is happening but length/completion is unknown."
+    aria_roles: [progressbar without aria-valuenow, or status]
+    source: "[VERIFIED] WAI-ARIA: progressbar without value = indeterminate"
+
+  stepper:
+    definition: "Ordered sequence of named stages representing a multi-step process, with a marker for the current stage."
+    aria_roles: ["no dedicated ARIA role; commonly a nav/list with aria-current=step"]
+    detection_signals:
+      - "row/column of numbered or labeled nodes connected by lines"
+      - "one node visually distinguished (filled/highlighted) as current"
+      - "aria-current='step' on the active node"
+    source: "[VERIFIED] WHATWG/WAI-ARIA aria-current value 'step'; [OBSERVED-PATTERN] visual stepper layout"
+
+  breadcrumb:
+    definition: "Shows hierarchical location within a site/flow."
+    aria_roles: ["nav with aria-label='breadcrumb', ordered list of links"]
+    source: "[VERIFIED] WAI-ARIA APG: Breadcrumb"
+
+  table_grid:
+    definition: "Tabular data or an interactive grid of cells."
+    aria_roles: [table, grid]
+    source: "[VERIFIED] WAI-ARIA APG: Table / Grid"
+
+  card:
+    definition: "Self-contained visual block grouping related content and often one primary action."
+    aria_roles: ["no dedicated role; usually article/region or a plain container"]
+    detection_signals:
+      - "bordered/shadowed rectangular block with heading + body + optional action"
+    source: "[OBSERVED-PATTERN] near-universal design-system convention"
+
+  banner_alert_inline:
+    definition: "Persistent, page-level or section-level message (info/warning/error), not auto-dismissing."
+    aria_roles: [alert, status, region]
+    source: "[VERIFIED] WAI-ARIA: 'alert' for important, time-sensitive messages"
+
+  skeleton_loader:
+    definition: "Placeholder shapes shown while content is loading, replacing spinners for perceived performance."
+    aria_roles: ["typically aria-busy=true on container"]
+    source: "[OBSERVED-PATTERN] common in React/Vue component libraries"

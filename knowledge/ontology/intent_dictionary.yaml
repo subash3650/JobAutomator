@@ -1,0 +1,157 @@
+# Semantic Intent Dictionary
+# Each intent = a goal a user/agent wants to accomplish on ANY page.
+# aliases = observed text/label variants across many independently-built
+# sites (general web convention, not tied to one platform).
+# category = broad grouping for reasoning/priors.
+
+intents:
+
+  NAVIGATE_FORWARD:
+    category: navigation
+    definition: "Advance to the next step/screen in a linear flow."
+    aliases: ["Next", "Continue", "Proceed", "Go on", "Next step", "Move on", "Forward"]
+    typical_roles: [button]
+    typical_position: "bottom-right of a form/step, or bottom-center on mobile"
+    context_signals: ["appears alongside a stepper or progress bar", "one primary button per step"]
+
+  NAVIGATE_BACK:
+    category: navigation
+    definition: "Return to the previous step/screen without discarding entered data (usually)."
+    aliases: ["Back", "Previous", "Go back", "Return"]
+    typical_roles: [button, link]
+    typical_position: "left of the forward action, or top-left as a back arrow icon"
+
+  CANCEL_FLOW:
+    category: navigation
+    definition: "Abandon the current flow, typically discarding unsaved progress."
+    aliases: ["Cancel", "Discard", "Exit", "Close", "Not now", "Skip for now"]
+    typical_roles: [button, link]
+    context_signals: ["often triggers a confirmation dialog before actually discarding"]
+
+  SKIP_STEP:
+    category: navigation
+    definition: "Move forward without completing the optional current step."
+    aliases: ["Skip", "Skip this step", "Do this later", "Maybe later", "I'll do this later"]
+    typical_roles: [button, link]
+    context_signals: ["step is marked optional; required steps rarely offer this"]
+
+  SUBMIT_FINAL:
+    category: completion
+    definition: "Irreversibly commit/send the fully completed flow."
+    aliases: ["Submit", "Submit application", "Finish", "Complete", "Done", "Send", "Confirm", "Place order", "Finish and submit"]
+    typical_roles: [button]
+    typical_position: "final step only, usually after a review/summary screen"
+    context_signals: ["preceded by a review/summary state showing all entered data", "often visually distinct (color) from mid-flow Next buttons"]
+
+  REVIEW_ENTRY:
+    category: completion
+    definition: "View a read-only summary of entered data before final submission."
+    aliases: ["Review", "Review application", "Review and submit", "Preview"]
+    typical_roles: [button, or an automatically-reached page state]
+
+  UPLOAD_DOCUMENT:
+    category: data_entry
+    definition: "Attach a local file to the flow."
+    aliases: ["Upload", "Upload file", "Choose file", "Browse", "Browse files", "Select file", "Attach file", "Drag and drop or browse", "Add file"]
+    typical_roles: [button, "drop-target region"]
+    context_signals: ["nearby text listing accepted file types/size limit", "hidden native file input behind a styled trigger"]
+    sub_intents:
+      UPLOAD_RESUME:
+        aliases: ["Upload resume", "Upload CV", "Attach resume", "Attach CV", "Choose resume", "Select resume", "Browse resume", "Upload your resume/CV"]
+      UPLOAD_COVER_LETTER:
+        aliases: ["Upload cover letter", "Attach cover letter", "Add a cover letter"]
+      UPLOAD_PORTFOLIO:
+        aliases: ["Upload portfolio", "Add portfolio link", "Attach work samples"]
+
+  REMOVE_ATTACHMENT:
+    category: data_entry
+    definition: "Remove a previously attached file/value before submitting."
+    aliases: ["Remove", "Delete", "Remove file", "Clear", "x (icon-only)"]
+    typical_roles: [icon_only_button]
+
+  SELECT_FROM_LIST:
+    category: data_entry
+    definition: "Choose one or more values from a bounded set of options."
+    aliases: ["Select", "Choose", "Pick"]
+    typical_roles: [dropdown_select, radio_group, checkbox, combobox_autocomplete]
+
+  SEARCH_QUERY:
+    category: discovery
+    definition: "Enter free text (and optional filters) to retrieve matching results."
+    aliases: ["Search", "Find", "Search jobs", "Look for", "Explore"]
+    typical_roles: [input_text, combobox_autocomplete]
+    context_signals: ["often paired with a magnifying-glass icon", "co-located with filter controls (location, category, etc.)"]
+
+  FILTER_RESULTS:
+    category: discovery
+    definition: "Narrow a result set by a facet/attribute."
+    aliases: ["Filter", "Filters", "Refine", "Narrow results", "Apply filters"]
+    typical_roles: [dropdown_select, checkbox, chip_tag, non_modal_popover]
+
+  SAVE_PROGRESS:
+    category: persistence
+    definition: "Persist current state without completing/submitting the flow."
+    aliases: ["Save", "Save and exit", "Save draft", "Save for later", "Save changes"]
+    typical_roles: [button]
+
+  CONFIRM_ACTION:
+    category: control_flow
+    definition: "Affirmatively proceed with a destructive or consequential action inside a confirmation dialog."
+    aliases: ["Yes", "Confirm", "OK", "I understand", "Proceed anyway", "Continue anyway"]
+    typical_roles: [button]
+    context_signals: ["appears inside a modal_dialog with role=alertdialog"]
+
+  DISMISS_DIALOG:
+    category: control_flow
+    definition: "Close an overlay without taking its primary action."
+    aliases: ["Close", "Dismiss", "No thanks", "Not now", "x (icon-only, top-right of modal)"]
+    typical_roles: [icon_only_button, button]
+    context_signals: ["top-right corner of modal_dialog, or a secondary button in the dialog footer"]
+
+  AUTHENTICATE:
+    category: identity
+    definition: "Prove identity to access a gated flow (sign in / sign up)."
+    aliases: ["Sign in", "Log in", "Continue with email", "Sign up", "Create account"]
+    typical_roles: [button, link]
+    note: "This intent is recognized for STATE DETECTION only (so the engine knows it hit an auth wall) — this KB does not cover automating or bypassing authentication."
+
+  VIEW_DETAIL:
+    category: discovery
+    definition: "Open a fuller view of a summarized item (e.g. a list card)."
+    aliases: ["View", "View details", "Learn more", "See more", "Read more", "Details"]
+    typical_roles: [link, button]
+    context_signals: ["found inside a card component"]
+
+  START_FLOW:
+    category: initiation
+    definition: "Begin a new multi-step process from an entry point."
+    aliases: ["Apply", "Apply now", "Get started", "Start", "Begin", "Start application", "Create", "New"]
+    typical_roles: [button, link]
+    typical_position: "on a detail/landing page, usually the single most visually prominent CTA"
+
+  QUICK_START_FLOW:
+    category: initiation
+    definition: "A shortcut variant of START_FLOW that pre-fills data from an existing profile to shorten the process."
+    aliases: ["Quick apply", "Easy apply", "1-click apply", "Apply with profile", "Fast apply"]
+    typical_roles: [button]
+    context_signals: ["usually visually adjacent to the full START_FLOW option, framed as the faster alternative"]
+
+  PROVIDE_FREE_TEXT_ANSWER:
+    category: data_entry
+    definition: "Answer an open-ended prompt in the flow's own words."
+    aliases: []
+    typical_roles: [input_textarea, input_text]
+
+  PROVIDE_YES_NO_ANSWER:
+    category: data_entry
+    definition: "Answer a binary eligibility/preference question."
+    aliases: ["Yes/No", "true/false toggle"]
+    typical_roles: [radio_group, toggle_button]
+    context_signals: ["common for eligibility-style questions in many domains (forms, surveys, applications)"]
+
+  ACKNOWLEDGE_TERMS:
+    category: consent
+    definition: "Affirm having read/agreed to terms, policies, or a declaration."
+    aliases: ["I agree", "I accept", "I have read and agree to the Terms", "Accept"]
+    typical_roles: [checkbox]
+    context_signals: ["adjacent to or followed immediately by SUBMIT_FINAL; often required (cannot submit unchecked)"]

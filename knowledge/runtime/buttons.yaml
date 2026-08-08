@@ -1,0 +1,204 @@
+button_labels:
+  - label: "Next"
+    intent: "NAVIGATE_FORWARD"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Continue", "Proceed", "Go on", "Next step", "Move on", "Forward"]
+
+  - label: "Continue"
+    intent: "NAVIGATE_FORWARD"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Next", "Proceed", "Go on", "Next step", "Move on", "Forward"]
+
+  - label: "Back"
+    intent: "NAVIGATE_BACK"
+    button_role: "secondary_action"
+    confidence: "high"
+    synonyms: ["Previous", "Go back", "Return"]
+
+  - label: "Submit"
+    intent: "SUBMIT_FINAL"
+    button_role: "primary_cta"
+    confidence: "medium"
+    note: "ambiguous with NAVIGATE_FORWARD outside a review step"
+    synonyms: ["Finish", "Complete", "Done", "Send", "Confirm", "Finish and submit"]
+
+  - label: "Finish"
+    intent: "SUBMIT_FINAL"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Complete", "Done", "Send"]
+
+  - label: "Done"
+    intent: "SUBMIT_FINAL"
+    button_role: "primary_cta"
+    confidence: "medium"
+    note: "ambiguous with DISMISS_DIALOG inside a modal"
+    synonyms: ["Finish", "Complete"]
+
+  - label: "Save"
+    intent: "SAVE_PROGRESS"
+    button_role: "secondary_action"
+    confidence: "medium"
+    note: "can act as SUBMIT_FINAL in single-step forms"
+    synonyms: ["Save and exit", "Save draft", "Save for later", "Save changes"]
+
+  - label: "Cancel"
+    intent: "CANCEL_FLOW"
+    button_role: "tertiary_link_style_action"
+    confidence: "high"
+    synonyms: ["Discard", "Exit", "Close", "Not now", "Skip for now"]
+
+  - label: "Close"
+    intent: "DISMISS_DIALOG"
+    button_role: "icon_only_action"
+    confidence: "high"
+    synonyms: ["Dismiss", "No thanks", "Not now"]
+
+  - label: "Skip"
+    intent: "SKIP_STEP"
+    button_role: "tertiary_link_style_action"
+    confidence: "high"
+    synonyms: ["Skip this step", "Do this later", "Maybe later", "I'll do this later"]
+
+  - label: "Upload"
+    intent: "UPLOAD_DOCUMENT"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Upload file", "Choose file", "Browse", "Browse files", "Select file", "Attach file", "Add file"]
+
+  - label: "Browse"
+    intent: "UPLOAD_DOCUMENT"
+    button_role: "secondary_action"
+    confidence: "high"
+    synonyms: ["Browse files", "Choose file", "Select file"]
+
+  - label: "Remove"
+    intent: "REMOVE_ATTACHMENT"
+    button_role: "icon_only_action"
+    confidence: "high"
+    synonyms: ["Delete", "Remove file", "Clear"]
+
+  - label: "Apply"
+    intent: "START_FLOW"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Apply now", "Get started", "Start", "Begin", "Start application"]
+
+  - label: "Quick apply"
+    intent: "QUICK_START_FLOW"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Easy apply", "1-click apply", "Apply with profile", "Fast apply"]
+
+  - label: "Yes"
+    intent: "CONFIRM_ACTION"
+    button_role: "primary_cta"
+    confidence: "medium"
+    note: "context-dependent inside alertdialog vs boolean_choice field"
+    synonyms: ["Confirm", "OK", "I understand", "Proceed anyway", "Continue anyway"]
+
+  - label: "Search"
+    intent: "SEARCH_QUERY"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Find", "Look for", "Explore"]
+
+  - label: "Filters"
+    intent: "FILTER_RESULTS"
+    button_role: "secondary_action"
+    confidence: "high"
+    synonyms: ["Filter", "Refine", "Narrow results", "Apply filters"]
+
+  - label: "Review"
+    intent: "REVIEW_ENTRY"
+    button_role: "primary_cta"
+    confidence: "high"
+    synonyms: ["Review application", "Review and submit", "Preview"]
+
+  - label: "Dismiss"
+    intent: "DISMISS_DIALOG"
+    button_role: "icon_only_action"
+    confidence: "high"
+    synonyms: ["Close", "No thanks", "Not now"]
+
+button_roles:
+  primary_cta:
+    definition: "The one action the page/step wants the user to take next."
+    typical_intents: ["NAVIGATE_FORWARD", "SUBMIT_FINAL", "START_FLOW", "QUICK_START_FLOW"]
+    visual_convention: "solid fill, brand color, largest touch target in its group"
+    detection_signals:
+      - "filled/solid button style"
+      - "brand color (blue, primary)"
+      - "largest or only primary button in group"
+      - "rightmost in footer button group (LTR)"
+
+  secondary_action:
+    definition: "A valid but non-default action offered alongside the primary one."
+    typical_intents: ["NAVIGATE_BACK", "SAVE_PROGRESS", "SKIP_STEP", "UPLOAD_DOCUMENT (browse)"]
+    visual_convention: "outline or text-only style, same size as primary or smaller"
+    detection_signals:
+      - "outlined or ghost button style"
+      - "neutral color (gray, white with border)"
+      - "left of primary action in footer"
+
+  tertiary_link_style_action:
+    definition: "Lowest-emphasis action, often styled as plain text/link."
+    typical_intents: ["CANCEL_FLOW", "DISMISS_DIALOG", "SKIP_STEP"]
+    visual_convention: "no border/fill, often underlined or colored text only"
+    detection_signals:
+      - "plain text link appearance"
+      - "small, often below main actions"
+      - "underlined or colored text"
+
+  destructive_action:
+    definition: "Action with an irreversible or data-losing consequence."
+    typical_intents: ["CANCEL_FLOW (when it discards data)", "REMOVE_ATTACHMENT"]
+    visual_convention: "red/warning color; frequently gated behind a CONFIRM_ACTION dialog"
+    detection_signals:
+      - "red/warning color"
+      - "often requires confirmation dialog"
+
+  icon_only_action:
+    definition: "Button with no visible text, meaning conveyed by icon + accessible name only."
+    typical_intents: ["DISMISS_DIALOG", "REMOVE_ATTACHMENT", "NAVIGATE_BACK (arrow)"]
+    visual_convention: "icon only, requires aria-label/aria-labelledby/title"
+    detection_signals:
+      - "no visible text content"
+      - "has aria-label or aria-labelledby"
+      - "icon shape not standardized - MUST use accessible name"
+
+visual_weight_signals:
+  primary:
+    background_color_patterns: ["rgb(0, 82, 194)", "rgb(10, 102, 194)", "#0052c2", "#0a66c2", "blue"]
+    font_weight: ["600", "700", "bold"]
+    border: "none"
+    fill: "solid"
+  secondary:
+    background_color_patterns: ["transparent", "white", "rgb(255, 255, 255)"]
+    border_patterns: ["1px solid", "2px solid"]
+    border_color_patterns: ["rgb(204, 204, 204)", "#ccc", "gray"]
+    fill: "outline"
+  tertiary:
+    background_color_patterns: ["transparent"]
+    border: "none"
+    text_decoration: "underline"
+    color_patterns: ["blue", "rgb(0, 82, 194)", "#0052c2"]
+  destructive:
+    background_color_patterns: ["red", "rgb(200, 0, 0)", "#cc0000", "rgb(220, 38, 38)"]
+    color_patterns: ["white", "#fff"]
+
+position_signals:
+  ltr_footer:
+    primary_position: "rightmost"
+    secondary_position: "left of primary"
+    tertiary_position: "leftmost or below"
+  modal_footer:
+    primary_position: "rightmost"
+    dismiss_position: "leftmost or top-right icon"
+  card_action:
+    primary_position: "bottom-right or single action"
+  stepper:
+    next_position: "rightmost"
+    back_position: "leftmost"

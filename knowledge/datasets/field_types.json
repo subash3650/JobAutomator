@@ -1,0 +1,15 @@
+[
+  {"field_type": "short_text", "component": "input_text", "examples": ["Full name", "City", "Job title"]},
+  {"field_type": "long_text", "component": "input_textarea", "examples": ["Cover letter", "Additional comments"]},
+  {"field_type": "email", "component": "input_text", "examples": ["Email address"]},
+  {"field_type": "phone", "component": "input_text + country_code_selector", "examples": ["Phone number"]},
+  {"field_type": "single_select", "component": "dropdown_select", "examples": ["Country", "Employment type"]},
+  {"field_type": "multi_select", "component": "checkbox group | combobox_autocomplete + chip_tag", "examples": ["Skills", "Languages spoken"]},
+  {"field_type": "boolean_choice", "component": "radio_group | toggle_button", "examples": ["Work authorization", "Relocation willingness"]},
+  {"field_type": "date", "component": "date_picker", "examples": ["Date of birth", "Available start date"]},
+  {"field_type": "numeric_range", "component": "two input_text fields | dual-handle slider", "examples": ["Expected salary range", "Years of experience"]},
+  {"field_type": "file_attachment", "component": "file_upload_control", "examples": ["Resume/CV", "Portfolio"]},
+  {"field_type": "url", "component": "input_text", "examples": ["LinkedIn profile URL", "Portfolio website"]},
+  {"field_type": "consent_acknowledgement", "component": "checkbox", "examples": ["I agree to the Terms of Service"]},
+  {"field_type": "structured_repeating_group", "component": "card | accordion instance + add/remove controls", "examples": ["Work experience entries", "Education entries"]}
+]

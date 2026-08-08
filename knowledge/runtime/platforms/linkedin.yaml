@@ -1,0 +1,280 @@
+platform:
+  name: "linkedin"
+  base_urls:
+    - "https://www.linkedin.com"
+    - "https://linkedin.com"
+  
+  # State-specific indicators (overrides generic states.yaml)
+  state_overrides:
+    SEARCH_PAGE:
+      url_patterns:
+        - "/jobs/search"
+        - "/jobs/collections"
+      indicators:
+        - ".jobs-search-results-list"
+        - "[data-job-id]"
+        - ".job-card-container"
+        - "a[href*='/jobs/view/']"
+      valid_actions: ["FIND_JOBS", "CLICK_JOB_CARD", "FILTER_RESULTS", "SEARCH_QUERY"]
+
+    JOB_PAGE:
+      url_patterns:
+        - "/jobs/view/"
+      indicators:
+        - ".jobs-unified-top-card__job-title"
+        - ".job-details-jobs-unified-top-card__job-title"
+        - ".jobs-unified-top-card__company-name"
+        - ".job-details-actions"
+        - ".jobs-search__job-details--container"
+        - ".job-view-layout"
+      valid_actions: ["START_FLOW", "QUICK_START_FLOW", "EXTERNAL_APPLY", "VIEW_DETAIL"]
+      transitions:
+        - to: "APPLICATION_MODAL"
+          trigger: "easy_apply_clicked"
+          condition: "has_easy_apply_button"
+        - to: "CONTENT_RENDERED"
+          trigger: "external_apply_clicked"
+
+    APPLICATION_MODAL:
+      indicators:
+        - ".jobs-easy-apply-modal"
+        - ".jobs-easy-apply-content"
+        - "[role='dialog'] .jobs-easy-apply-form"
+        - "[role='dialog'][aria-labelledby*='easy-apply']"
+        - ".artdeco-modal"
+      valid_actions: ["UPLOAD_RESUME", "NEXT_STEP", "CLOSE_DIALOG", "ANSWER_QUESTIONS"]
+      sub_states:
+        - "UPLOAD_RESUME"
+        - "QUESTION_PAGE"
+        - "REVIEW"
+        - "SUBMIT"
+      transitions:
+        - to: "UPLOAD_RESUME"
+          trigger: "file_input_present"
+        - to: "QUESTION_PAGE"
+          trigger: "questions_present"
+        - to: "REVIEW"
+          trigger: "review_button_present"
+        - to: "JOB_PAGE"
+          trigger: "modal_closed"
+
+    UPLOAD_RESUME:
+      indicators:
+        - "input[type='file']"
+        - "[data-test-file-upload]"
+        - "[data-test-resume-upload]"
+        - "text*='Upload resume'"
+        - "text*='Attach resume'"
+        - "text*='Choose file'"
+      valid_actions: ["UPLOAD_RESUME", "NEXT_STEP"]
+      transitions:
+        - to: "QUESTION_PAGE"
+          trigger: "next_clicked"
+          condition: "has_questions"
+        - to: "REVIEW"
+          trigger: "next_clicked"
+          condition: "no_questions"
+
+    QUESTION_PAGE:
+      indicators:
+        - "textarea"
+        - "select"
+        - "[role='combobox']"
+        - "[role='radiogroup']"
+        - "input[type='radio']"
+        - "text*='authorization'"
+        - "text*='sponsorship'"
+        - "text*='salary'"
+        - "text*='notice period'"
+        - "text*='relocate'"
+      valid_actions: ["ANSWER_QUESTIONS", "NEXT_STEP"]
+      transitions:
+        - to: "REVIEW"
+          trigger: "next_clicked"
+
+    REVIEW:
+      indicators:
+        - "button[aria-label*='Review']"
+        - "button[aria-label*='Review your application']"
+        - "button[aria-label*='Submit application']"
+        - "text*='Review your application'"
+        - "text*='Review'"
+        - ".jobs-easy-apply-review"
+      valid_actions: ["REVIEW_APPLICATION", "SUBMIT_APPLICATION"]
+      transitions:
+        - to: "SUBMIT"
+          trigger: "submit_clicked"
+
+    SUBMIT:
+      indicators:
+        - "button[aria-label*='Submit application']"
+        - "button[aria-label*='Submit']"
+        - "button[disabled][aria-label*='Submit']"
+        - "text*='Submitting'"
+      valid_actions: ["SUBMIT_APPLICATION"]
+      transitions:
+        - to: "SUCCESS"
+          trigger: "submission_accepted"
+        - to: "VALIDATION_ERROR"
+          trigger: "submission_rejected"
+
+    SUCCESS:
+      indicators:
+        - "text*='Application submitted'"
+        - "text*='Your application was sent'"
+        - "text*='Thank you for applying'"
+        - ".jobs-apply-success"
+        - "[data-test-apply-success]"
+      valid_actions: []
+
+  # Intent weight overrides for LinkedIn
+  intent_weight_overrides:
+    EASY_APPLY:
+      text: 0.40
+      aria: 0.30
+      role: 0.10
+      selector: 0.15
+      position: 0.05
+      history: 0.0
+    QUICK_START_FLOW:
+      text: 0.45
+      aria: 0.25
+      role: 0.10
+      selector: 0.15
+      position: 0.05
+      history: 0.0
+    NEXT_STEP:
+      text: 0.35
+      aria: 0.25
+      role: 0.15
+      selector: 0.10
+      position: 0.15
+      history: 0.0
+    SUBMIT_APPLICATION:
+      text: 0.30
+      aria: 0.35
+      role: 0.15
+      selector: 0.10
+      position: 0.10
+      history: 0.0
+    UPLOAD_RESUME:
+      text: 0.25
+      aria: 0.20
+      role: 0.35
+      selector: 0.15
+      position: 0.05
+      history: 0.0
+
+  # Known labels specific to LinkedIn
+  known_labels:
+    easy_apply: "Easy Apply"
+    next: "Continue to next step"
+    review: "Review your application"
+    submit: "Submit application"
+    upload_resume: "Upload resume"
+    close: "Dismiss"
+    skip: "Skip"
+    back: "Back"
+    save: "Save"
+    cancel: "Cancel"
+
+  # Easy Apply specific patterns
+  easy_apply_patterns:
+    modal_selectors:
+      - ".jobs-easy-apply-modal"
+      - ".jobs-easy-apply-content"
+      - "[role='dialog'] .jobs-easy-apply-form"
+      - "[role='dialog'][aria-labelledby*='easy-apply']"
+    stepper_selectors:
+      - ".jobs-easy-apply-stepper"
+      - "[data-test-stepper]"
+      - ".artdeco-stepper"
+    footer_selectors:
+      - ".jobs-easy-apply-modal__footer"
+      - "[role='dialog'] footer"
+      - ".artdeco-modal__actionbar"
+    review_button_selector: "button[aria-label*='Review'], button[aria-label*='Review your application']"
+    submit_button_selector: "button[aria-label*='Submit application'], button[aria-label*='Submit']"
+    next_button_selector: "button[aria-label*='Continue to next step'], button.artdeco-button--primary"
+    file_upload_selector: "input[type='file'], [data-test-file-upload], [data-test-resume-upload]"
+
+  # Job search specific patterns
+  search_patterns:
+    results_list_selectors:
+      - ".jobs-search-results-list"
+      - "[data-test-job-results]"
+    job_card_selectors:
+      - "[data-job-id]"
+      - ".job-card-container[data-job-id]"
+      - ".job-card-container"
+      - "li.job-card-container"
+      - ".base-search-card"
+    job_link_selectors:
+      - "a[href*='/jobs/view/']"
+    keyword_input_selectors:
+      - "input[aria-label*='Search']"
+      - "[role='combobox'][aria-label*='Search']"
+      - "input[placeholder*='Search']"
+    location_input_selectors:
+      - "input[aria-label*='Location']"
+      - "[role='combobox'][aria-label*='Location']"
+    filter_button_selectors:
+      - "button[aria-label*='Filter']"
+      - "[data-test-filter-button]"
+
+  # External apply patterns
+  external_apply_patterns:
+    selectors:
+      - "a.jobs-apply-button--external"
+      - "a[data-test-external-apply-button]"
+      - "a[aria-label*='Apply']"
+      - "button[aria-label*='Apply on company site']"
+    url_indicators:
+      - "external"
+      - "company site"
+      - "other site"
+
+  # Closed job patterns
+  closed_job_patterns:
+    selectors:
+      - ".jobs-unified-top-card--closed"
+      - ".jobs-job-details__closed"
+    text_patterns:
+      - "this position has been closed"
+      - "job no longer available"
+      - "not currently accepting applications"
+      - "position has been filled"
+
+  # Auth wall patterns
+  auth_patterns:
+    url_patterns:
+      - "/login"
+      - "/checkpoint"
+      - "/authwall"
+      - "/secure/login"
+      - "linkedin.com/reg"
+    selectors:
+      - "#username"
+      - "#password"
+      - "input[name='session_key']"
+      - "input[name='session_password']"
+      - "button[aria-label*='Sign in']"
+      - "button[type='submit'][value*='Sign in']"
+
+  # Visual weight patterns specific to LinkedIn
+  visual_patterns:
+    primary_button:
+      background_color: "rgb(10, 102, 194)"
+      color: "white"
+      class_contains: ["artdeco-button--primary", "jobs-apply-button"]
+    secondary_button:
+      background_color: "transparent"
+      border_color: "rgb(204, 204, 204)"
+      class_contains: ["artdeco-button--secondary", "artdeco-button--muted"]
+    tertiary_button:
+      background_color: "transparent"
+      border: "none"
+      class_contains: ["artdeco-button--tertiary"]
+    destructive_button:
+      background_color: "rgb(200, 0, 0)"
+      color: "white"

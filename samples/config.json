@@ -1,0 +1,92 @@
+{
+  "autoSubmit": false,
+  "pauseBeforeSubmit": true,
+
+  "timing": {
+    "fillDelayMs": 150,
+    "nextStepDelayMs": 600,
+    "jitterMs": 200
+  },
+
+  "enabledPlatforms": [
+    "linkedin",
+    "greenhouse",
+    "lever"
+  ],
+
+  "dryRun": false,
+
+  "verificationMode": true,
+
+  "questionRules": [
+    {
+      "keywords": [
+        "why do you want to work",
+        "why this company",
+        "why join",
+        "why us"
+      ],
+      "template": "why_company"
+    },
+    {
+      "keywords": [
+        "tell me about yourself",
+        "introduce yourself",
+        "about yourself"
+      ],
+      "template": "about_me"
+    },
+    {
+      "keywords": [
+        "strength",
+        "greatest strength"
+      ],
+      "template": "strengths"
+    },
+    {
+      "keywords": [
+        "weakness",
+        "greatest weakness"
+      ],
+      "template": "weaknesses"
+    },
+    {
+      "keywords": [
+        "salary",
+        "compensation",
+        "expected salary",
+        "ctc"
+      ],
+      "template": "salary"
+    },
+    {
+      "keywords": [
+        "notice",
+        "joining"
+      ],
+      "template": "notice_period"
+    },
+    {
+      "keywords": [
+        "availability",
+        "start date"
+      ],
+      "template": "availability"
+    },
+    {
+      "keywords": [
+        "work authorization",
+        "visa",
+        "authorized"
+      ],
+      "template": "work_authorization"
+    },
+    {
+      "keywords": [
+        "relocate",
+        "relocation"
+      ],
+      "template": "relocation"
+    }
+  ]
+}

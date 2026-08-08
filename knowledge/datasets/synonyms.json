@@ -1,0 +1,20 @@
+{
+  "NAVIGATE_FORWARD": ["Next", "Continue", "Proceed", "Go on", "Next step", "Move on", "Forward"],
+  "NAVIGATE_BACK": ["Back", "Previous", "Go back", "Return"],
+  "CANCEL_FLOW": ["Cancel", "Discard", "Exit", "Close", "Not now", "Skip for now"],
+  "SKIP_STEP": ["Skip", "Skip this step", "Do this later", "Maybe later", "I'll do this later"],
+  "SUBMIT_FINAL": ["Submit", "Finish", "Complete", "Done", "Send", "Confirm", "Finish and submit"],
+  "REVIEW_ENTRY": ["Review", "Review and submit", "Preview"],
+  "UPLOAD_DOCUMENT": ["Upload", "Upload file", "Choose file", "Browse", "Browse files", "Select file", "Attach file", "Add file"],
+  "REMOVE_ATTACHMENT": ["Remove", "Delete", "Remove file", "Clear"],
+  "SAVE_PROGRESS": ["Save", "Save and exit", "Save draft", "Save for later", "Save changes"],
+  "CONFIRM_ACTION": ["Yes", "Confirm", "OK", "I understand", "Proceed anyway", "Continue anyway"],
+  "DISMISS_DIALOG": ["Close", "Dismiss", "No thanks", "Not now"],
+  "AUTHENTICATE": ["Sign in", "Log in", "Continue with email", "Sign up", "Create account"],
+  "VIEW_DETAIL": ["View", "View details", "Learn more", "See more", "Read more", "Details"],
+  "START_FLOW": ["Get started", "Start", "Begin", "Create", "New"],
+  "QUICK_START_FLOW": ["Quick apply", "1-click apply", "Fast apply"],
+  "SEARCH_QUERY": ["Search", "Find", "Look for", "Explore"],
+  "FILTER_RESULTS": ["Filter", "Filters", "Refine", "Narrow results", "Apply filters"],
+  "ACKNOWLEDGE_TERMS": ["I agree", "I accept", "I have read and agree to the Terms", "Accept"]
+}
